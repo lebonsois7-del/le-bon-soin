@@ -1,0 +1,24 @@
+# Configuration de déploiement Le Bon Soin sur Netlify
+# Ce site est une application Next.js dynamique (base de données, API, PDF),
+# il ne peut PAS être déployé comme un site statique (index.html).
+# Netlify détecte Next.js automatiquement via le plugin officiel.
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# Variables d'environnement à définir dans Netlify (Site settings > Environment variables) :
+#   DATABASE_URL    = adresse de connexion à la base. Avec Supabase : bouton « Connect » → « Transaction pooler »,
+#                     en remplaçant [YOUR-DATABASE-PASSWORD]. La connexion est alors chiffrée automatiquement.
+#   DATABASE_CA_CERT = (facultatif) certificat racine téléchargé dans Supabase : vérifie aussi l'identité du serveur.
+#   SESSION_SECRET  = une longue chaîne aléatoire, au moins 16 caractères (clé qui signe les connexions).
+#                     Si elle est vide, le site dérive une clé de DATABASE_URL au lieu d'une valeur connue.
+#   NODE_ENV        = production
+#
+# Pour activer la vérification des adresses e-mail à l'inscription (les trois sont nécessaires) :
+#   BREVO_API_KEY   = clé API Brevo (commence par xkeysib-)
+#   EMAIL_FROM      = adresse d'expéditeur enregistrée et vérifiée dans Brevo
+#   SITE_URL        = adresse publique du site, ex. https://lebonsoin.td (utilisée dans les liens envoyés)
