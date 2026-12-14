@@ -1,16 +1,22 @@
 # Configuration de déploiement Le Bon Soin sur Netlify
-# Ce site est une application Next.js dynamique (base de données, API, PDF),
-# il ne peut PAS être déployé comme un site statique (index.html).
-# Netlify détecte Next.js automatiquement via le plugin officiel.
+#
+# Le dépôt contient actuellement le site statique (index.html) mais PAS le code
+# source de l'application Next.js (dossier src/ absent). « next build » échouait
+# donc avec « Couldn't find any `pages` or `app` directory ».
+#
+# Netlify publie donc le site statique : index.html (+ logo.png s'il est présent)
+# est copié dans le dossier « dist », qui est mis en ligne.
+#
+# Pour revenir plus tard à l'application Next.js complète (admin, PDF, base de
+# données) : ajoutez le dossier src/ au dépôt, puis remplacez la section [build]
+# par command = "npm run build" et publish = ".next", et supprimez la ligne
+# NETLIFY_NEXT_PLUGIN_SKIP.
 
 [build]
-  command = "npm run build"
-  publish = ".next"
+  command = "mkdir -p dist && cp index.html dist/ && if [ -f logo.png ]; then cp logo.png dist/; fi"
+  publish = "dist"
 
-[[plugins]]
-  package = "@netlify/plugin-nextjs"
-
-# Variables d'environnement à définir dans Netlify (Site settings > Environment variables) :
-#   DATABASE_URL    = postgresql://...   (base PostgreSQL de production)
-#   SESSION_SECRET  = une longue chaîne aléatoire (sessions administrateur/client)
-#   NODE_ENV        = production
+[build.environment]
+  # Empêche le runtime Next.js (détecté via package.json) de s'exécuter
+  # tant que le code source Next.js n'est pas dans le dépôt.
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"
